@@ -181,16 +181,7 @@ This V25 test website now has two separate administration areas:
 
 ### Website Admin access
 
-Open the public website and select **Website Admin** in the footer.
-
-Initial credentials for this frontend test build:
-
-- Username: `websiteadmin`
-- Password: `KaShali@2026!`
-
-After signing in, use **Security** to change the website-admin password.
-
-> This V25 build is a frontend/local-storage test implementation. Website-admin content changes are stored in the browser's local storage, so they are not yet a shared server-side CMS for different visitors/devices. A real production CMS requires a backend/database and authenticated server-side administration API.
+Website Admin login is disabled in the Supabase authentication migration until a server-backed CMS permission workflow is completed.
 
 ## Multi-school edition: Ka-Shali + Bethel
 

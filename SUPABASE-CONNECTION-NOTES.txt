@@ -1,0 +1,11 @@
+PRO LEARNING — SUPABASE AUTH CONNECTION (STAGE 1)
+
+This update replaces the legacy localStorage username/password login with Supabase email/password authentication. The System Admin role is loaded from public.school_memberships and public.profiles.
+
+GitHub repository > Settings > Secrets and variables > Actions > Variables: create these repository variables:
+VITE_SUPABASE_URL = https://bzyorddefmqwsyipqttu.supabase.co
+VITE_SUPABASE_ANON_KEY = (your Supabase publishable key; safe for browser use when RLS is correctly configured)
+
+Then commit/push to main and wait for GitHub Actions deployment.
+
+IMPORTANT LIMITATIONS: This is the first authentication stage only. The rest of the old app data layer still uses browser localStorage and is NOT yet shared or backed by Supabase. Registration, forgot-password, and Website Admin are temporarily not available / still require a separate secure workflow. Do not use this as a production-ready school records system yet. The database RLS policies and data model must be reviewed and expanded before migrating sensitive student/parent/finance records.
