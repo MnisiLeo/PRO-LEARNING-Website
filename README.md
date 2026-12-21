@@ -198,3 +198,8 @@ This edition keeps the existing Ka-Shali school-management functions and adds a 
 ### Production security note
 
 The supplied V25 package is a browser/local-storage frontend and does not contain a shared server-side authentication/database layer. The multi-school filtering and record tagging in this package provide application-level separation inside the frontend, but **a true security boundary against a user modifying browser storage/devtools or directly requesting another school's records requires the online backend described above**. When connecting a backend, enforce `schoolId` in server-side authentication, database queries, storage rules and authorization checks as well as in the frontend.
+
+
+## Supabase security update
+
+Run all three migrations in timestamp order, including `202612220001_edulink_security_workflows.sql`. Website Admin now signs in through Supabase and requires an active `website_admin` membership. Password reset is available from the regular sign-in screen. See `IMPLEMENTATION-STATUS.md` for outstanding testing and security work; this release is not production-certified.
