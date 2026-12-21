@@ -562,3 +562,7 @@ body,.app,.public{background:#edf7f2}
   backdrop-filter:blur(10px);
 }
 .publicFull.kashaliTheme .fullFormCard { border-color:rgba(11,143,91,.14); }
+
+/* Accessible secondary action used by the Supabase sign-in recovery flow. */
+.textButton{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 2px;border:0;background:transparent;color:var(--brand,#176b55);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.textButton:disabled{opacity:.5;cursor:not-allowed}
