@@ -20,19 +20,26 @@ export const DB_TO_ROLE = Object.fromEntries(Object.entries(ROLE_TO_DB).map(([a,
 
 export async function loadAppIdentity(authUser, schoolId=null, requestedRole=null) {
   assertSupabaseConfigured();
-  const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }] = await Promise.all([
+  const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }, { data: platformRole, error: platformError }] = await Promise.all([
     supabase.from('profiles').select('id,full_name,email,phone').eq('id', authUser.id).maybeSingle(),
-    supabase.from('school_memberships').select('school_id,role,assigned_class,is_active').eq('user_id', authUser.id).eq('is_active', true)
+    supabase.from('school_memberships').select('school_id,role,assigned_class,is_active').eq('user_id', authUser.id).eq('is_active', true),
+    supabase.from('platform_roles').select('role,is_active').eq('user_id', authUser.id).eq('is_active', true).maybeSingle()
   ]);
   if (profileError) throw profileError;
   if (membershipError) throw membershipError;
+  if (platformError && platformError.code !== '42P01') throw platformError;
+  const name = profile?.full_name || authUser.user_metadata?.full_name || authUser.email || 'User';
+  const email = authUser.email || profile?.email || '';
+  if (platformRole?.role === 'system_admin') {
+    if (requestedRole && requestedRole !== 'System Admin') throw new Error('This account is registered as a platform System Admin. Select System Admin login.');
+    return { id: authUser.id, authUserId: authUser.id, email, name, role: 'System Admin', schoolId: null, schoolName: 'Pro Learning Platform', assignedClass: '', platformAdmin: true };
+  }
+  if (requestedRole === 'System Admin') throw new Error('This account does not have platform System Admin permission.');
   const rows = memberships || [];
-  let membership = rows.find(m => (!schoolId || m.school_id === schoolId) && (!requestedRole || m.role === ROLE_TO_DB[requestedRole]));
-  if (!membership && requestedRole === 'System Admin') membership = rows.find(m => m.role === 'system_admin');
+  const membership = rows.find(m => (!schoolId || m.school_id === schoolId) && (!requestedRole || m.role === ROLE_TO_DB[requestedRole]));
   if (!membership) throw new Error('This account has no active permission for the selected school and role. Ask the school administrator to approve access.');
-  schoolId = membership.school_id;
   const role = DB_TO_ROLE[membership.role];
   if (!role) throw new Error('The account has an unsupported role.');
-  const schoolName = membership.school_id === 'S2' ? 'Bethel' : 'Ka-Shali';
-  return { id: authUser.id, authUserId: authUser.id, email: authUser.email || profile?.email || '', name: profile?.full_name || authUser.user_metadata?.full_name || authUser.email || 'User', role, schoolId: membership.school_id, schoolName, assignedClass: membership.assigned_class || '' };
+  const schoolName = membership.school_id === 'S2' ? 'Bethel Pro Learning' : 'Ka-Shali Pro Learning';
+  return { id: authUser.id, authUserId: authUser.id, email, name, role, schoolId: membership.school_id, schoolName, assignedClass: membership.assigned_class || '' };
 }
