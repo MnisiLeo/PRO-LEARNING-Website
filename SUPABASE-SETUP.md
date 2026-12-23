@@ -24,3 +24,10 @@ The security migration narrows the System Admin role to school-registration/admi
 ## Deployment verification still required
 
 The source project must be built in a network-enabled environment (`npm install` followed by `npm run build`), and the migrations must be executed against the target Supabase project. Then test each role with separate accounts, including cross-school access, parent-to-child boundaries, teacher class boundaries, uploads, and offline resync. The archive is an integration revision, not a claim of production certification.
+
+
+## Administrator accounts and password recovery
+
+System Admin and Website Admin are separate Supabase Auth accounts/roles. Create or invite each administrator account in Supabase Authentication, then assign its role using trusted SQL; never allow public self-registration to grant an administrator role. The platform System Admin is assigned in `public.platform_roles`. Website Admin is assigned as an active `website_admin` row in `public.school_memberships` for each school it may manage. Each account sets its own password through the Supabase invite or the Forgot password link on its corresponding login screen. Password recovery now returns to a dedicated new-password screen, then sends the user back to the matching admin login.
+
+In Supabase Authentication → URL Configuration, add the deployed GitHub Pages origin and the deployed app URL to Redirect URLs (for example `https://mnisileo.github.io/EswatiniEdulink2/**`). Do not use the service-role key in the website.

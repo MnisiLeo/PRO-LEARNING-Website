@@ -1,0 +1,25 @@
+PRO LEARNING — PLATFORM-WIDE SYSTEM ADMIN
+
+WHAT CHANGED
+- System Admin is now a platform role stored in public.platform_roles, not a school_memberships row.
+- The supplied existing Auth UID is assigned one active platform System Admin role.
+- The login flow detects that global role and does not require a Ka-Shali or Bethel school membership.
+- The System Admin dashboard is limited to platform school registration and verification.
+- Platform RLS allows the System Admin to read, insert, update and delete only the schools and pendingSchools collections. It does not grant learner, attendance, assessment, parent or finance access.
+- Platform admin school registry data is loaded and saved across the platform, rather than being tied to a single school ID.
+
+SUPABASE STEPS
+1. Open the Supabase project connected to this website.
+2. Open SQL Editor and create a new query.
+3. Run the file supabase/migrations/202612230001_platform_system_admin.sql AFTER the previous migrations have already been applied.
+4. Confirm the migration succeeds. It creates public.platform_roles and assigns the supplied UID as the single platform System Admin.
+5. Do not create school_memberships rows for this System Admin account.
+
+GITHUB STEPS
+1. Replace the repository website files with the contents of this ZIP, preserving the repository's root layout (the app source is in PRO-LEARNING-Website-main).
+2. Keep the existing working GitHub Actions workflow and repository variables.
+3. Push to main and wait for the GitHub Actions deployment to finish.
+4. Open the System Administrator Login page and sign in with the existing Supabase Auth email and password for the account whose UID was assigned in the migration.
+
+IMPORTANT VALIDATION LIMIT
+The source files were syntax-checked, but a full Vite production build could not be run in this environment because npm dependency installation timed out. Confirm the GitHub Actions build succeeds before treating the deployment as verified. Supabase migration execution and live login must also be confirmed in your project.
