@@ -28,6 +28,48 @@ async function cachePut(key,value) {
 function emptyData() {
   return {students:[],applications:[],payments:[],notifications:[],calendar:[],pendingUsers:[],feedback:[],suggestions:[],results:[],assignments:[],assignmentSubmissions:[],chats:[],resources:[],pendingSchools:[],schools:[],websites:{}};
 }
+
+export async function loadPlatformData() {
+  assertSupabaseConfigured();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Your session has expired. Sign in again.');
+  const { data, error } = await supabase.from('edulink_records').select('collection,id,school_id,payload').in('collection', ['schools','pendingSchools']);
+  if (error) throw error;
+  const result = emptyData();
+  for (const row of data || []) {
+    if (Array.isArray(result[row.collection])) result[row.collection].push({ ...(row.payload || {}), id: row.id, schoolId: row.school_id });
+  }
+  return result;
+}
+
+export async function savePlatformData(nextData) {
+  assertSupabaseConfigured();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Your session has expired. Sign in again.');
+  if (!navigator.onLine) throw new Error('Platform administration changes require an internet connection. Reconnect before saving.');
+  const rows = [];
+  for (const collection of ['schools','pendingSchools']) {
+    for (const item of (Array.isArray(nextData?.[collection]) ? nextData[collection] : [])) {
+      const id = String(item?.id || '');
+      const schoolId = String(item?.schoolId || item?.id || '');
+      if (!id || !schoolId) continue;
+      rows.push({ school_id: schoolId, collection, id, payload: item, updated_by: user.id });
+    }
+  }
+  const { data: existing, error: existingError } = await supabase.from('edulink_records').select('school_id,collection,id').in('collection', ['schools','pendingSchools']);
+  if (existingError) throw existingError;
+  for (let i = 0; i < rows.length; i += 100) {
+    const { error } = await supabase.from('edulink_records').upsert(rows.slice(i, i + 100), { onConflict: 'school_id,collection,id' });
+    if (error) throw error;
+  }
+  const keep = new Set(rows.map(row => `${row.school_id}|${row.collection}|${row.id}`));
+  for (const row of (existing || [])) {
+    if (keep.has(`${row.school_id}|${row.collection}|${row.id}`)) continue;
+    const { error } = await supabase.from('edulink_records').delete().eq('school_id', row.school_id).eq('collection', row.collection).eq('id', row.id);
+    if (error) throw error;
+  }
+  return { saved: rows.length };
+}
 export async function loadSchoolData(schoolId) {
   assertSupabaseConfigured();
   const cacheKey = `school:${schoolId}`;
