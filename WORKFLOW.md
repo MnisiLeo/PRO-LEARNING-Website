@@ -212,3 +212,13 @@ This is required for true multi-device operation such as:
 Parent phone → submits application → server → Principal's device receives application.
 
 The same architecture is required for shared attendance, marks, assignments, classroom files, receipts, notifications and results.
+
+
+## Account registration and approval (2026-12-26)
+
+- Parents self-register and receive parent membership immediately; learner private records remain admission-dependent.
+- Student and school staff requests are pending until school leadership approves.
+- Principal and Website Admin requests are pending for global System Admin approval.
+- Website Admin registration is separate at `?admin-register=1` and CMS access requires an active school membership.
+- System Admin accounts are provisioned directly in `platform_roles`; public signup cannot create them.
+- Apply `supabase/migrations/202612260001_consolidated_registration_approval_workflow.sql` in Supabase SQL Editor.
