@@ -570,3 +570,7 @@ body,.app,.public{background:#edf7f2}
 /* Dedicated Supabase password recovery view */
 .websiteAdminLogin .textButton{display:block;width:100%;margin:12px 0;text-align:center;background:transparent;border:0;color:var(--brand,#08765f);font-weight:700;cursor:pointer}
 .websiteAdminLogin .textButton:disabled{opacity:.55;cursor:not-allowed}
+/* Dual-role workspace switcher for accounts with trusted platform access. */
+.workspaceSwitch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;padding:0 10px}
+.workspaceSwitchBtn{white-space:nowrap;font-size:.76rem;padding:7px 10px;min-height:34px}
+@media(max-width:760px){.workspaceSwitch{order:3;width:100%;margin:0;padding:6px 0 0;overflow-x:auto;flex-wrap:nowrap}.workspaceSwitchBtn{flex:0 0 auto}.topbar{flex-wrap:wrap;height:auto;min-height:66px;padding-top:10px;padding-bottom:10px}}

@@ -28,18 +28,27 @@ export async function loadAppIdentity(authUser, schoolId=null, requestedRole=nul
   if (profileError) throw profileError;
   if (membershipError) throw membershipError;
   if (platformError && platformError.code !== '42P01') throw platformError;
+
   const name = profile?.full_name || authUser.user_metadata?.full_name || authUser.email || 'User';
   const email = authUser.email || profile?.email || '';
-  if (platformRole?.role === 'system_admin') {
-    if (requestedRole && requestedRole !== 'System Admin') throw new Error('This account is registered as a platform System Admin. Select System Admin login.');
-    return { id: authUser.id, authUserId: authUser.id, email, name, role: 'System Admin', schoolId: null, schoolName: 'Pro Learning Platform', assignedClass: '', platformAdmin: true };
+  const isPlatformAdmin = platformRole?.role === 'system_admin';
+  const activeMemberships = memberships || [];
+  const availableWorkspaces = activeMemberships
+    .filter(m => DB_TO_ROLE[m.role])
+    .map(m => ({ schoolId: m.school_id, role: DB_TO_ROLE[m.role], schoolName: m.school_id === 'S2' ? 'Bethel Pro Learning' : 'Ka-Shali Pro Learning', assignedClass: m.assigned_class || '' }));
+
+  // A platform administrator may also enter any separately approved school role.
+  // The platform permission remains active and is returned on the school identity,
+  // allowing the user to switch back without signing out.
+  if (!requestedRole || requestedRole === 'System Admin') {
+    if (!isPlatformAdmin) throw new Error('This account does not have platform System Admin permission.');
+    return { id: authUser.id, authUserId: authUser.id, email, name, role: 'System Admin', schoolId: null, schoolName: 'Pro Learning Platform', assignedClass: '', platformAdmin: true, availableWorkspaces };
   }
-  if (requestedRole === 'System Admin') throw new Error('This account does not have platform System Admin permission.');
-  const rows = memberships || [];
-  const membership = rows.find(m => (!schoolId || m.school_id === schoolId) && (!requestedRole || m.role === ROLE_TO_DB[requestedRole]));
-  if (!membership) throw new Error('This account has no active permission for the selected school and role. Ask the school administrator to approve access.');
+
+  const wantedRole = ROLE_TO_DB[requestedRole];
+  if (!wantedRole || wantedRole === 'system_admin') throw new Error('Select a valid workspace role.');
+  const membership = activeMemberships.find(m => (!schoolId || m.school_id === schoolId) && m.role === wantedRole);
+  if (!membership) throw new Error('This account has no active permission for the selected school and role. Ask the authorised administrator to approve access.');
   const role = DB_TO_ROLE[membership.role];
-  if (!role) throw new Error('The account has an unsupported role.');
-  const schoolName = membership.school_id === 'S2' ? 'Bethel Pro Learning' : 'Ka-Shali Pro Learning';
-  return { id: authUser.id, authUserId: authUser.id, email, name, role, schoolId: membership.school_id, schoolName, assignedClass: membership.assigned_class || '' };
+  return { id: authUser.id, authUserId: authUser.id, email, name, role, schoolId: membership.school_id, schoolName: membership.school_id === 'S2' ? 'Bethel Pro Learning' : 'Ka-Shali Pro Learning', assignedClass: membership.assigned_class || '', platformAdmin: isPlatformAdmin, availableWorkspaces };
 }
