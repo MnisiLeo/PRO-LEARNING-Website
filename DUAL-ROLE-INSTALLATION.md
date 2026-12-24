@@ -25,3 +25,9 @@ Replace the repository contents with the contents of this ZIP, preserving the .g
 
 VALIDATION LIMITS
 The JavaScript Supabase module passed Node syntax checking. A full Vite build was not completed because npm dependency installation timed out in this environment. The SQL has not been executed against the live Supabase project. Back up the project and review the SQL target account before running it.
+
+## IMPORTANT — superseded by the multi-role account update
+
+For additional school roles on an existing email account, use `PRO-LEARNING-MULTI-ROLE-ACCOUNTS.sql` and follow `MULTI-ROLE-ACCOUNT-INSTALLATION.md`.
+
+The earlier targeted SQL migration in `supabase/migrations/202612240002_dual_role_system_admin_principal.sql` was written for a separate, specific System Admin + Principal setup. Do not run it to solve ordinary multi-school/multi-role registration. It grants a global System Admin role to the named account and is not needed for a Principal who simply needs Principal access at both schools and Teacher access.
