@@ -37,10 +37,22 @@ export async function loadAppIdentity(authUser, schoolId=null, requestedRole=nul
     .filter(m => DB_TO_ROLE[m.role])
     .map(m => ({ schoolId: m.school_id, role: DB_TO_ROLE[m.role], schoolName: m.school_id === 'S2' ? 'Bethel Pro Learning' : 'Ka-Shali Pro Learning', assignedClass: m.assigned_class || '' }));
 
+  // Restore an ordinary user's first approved workspace on refresh. A global
+  // System Admin still opens the platform workspace by default.
+  if (!requestedRole) {
+    if (isPlatformAdmin) requestedRole = 'System Admin';
+    else if (availableWorkspaces.length) {
+      requestedRole = availableWorkspaces[0].role;
+      schoolId = schoolId || availableWorkspaces[0].schoolId;
+    } else {
+      throw new Error('This account has no approved school access yet. Please wait for an administrator to approve your registration.');
+    }
+  }
+
   // A platform administrator may also enter any separately approved school role.
   // The platform permission remains active and is returned on the school identity,
   // allowing the user to switch back without signing out.
-  if (!requestedRole || requestedRole === 'System Admin') {
+  if (requestedRole === 'System Admin') {
     if (!isPlatformAdmin) throw new Error('This account does not have platform System Admin permission.');
     return { id: authUser.id, authUserId: authUser.id, email, name, role: 'System Admin', schoolId: null, schoolName: 'Pro Learning Platform', assignedClass: '', platformAdmin: true, availableWorkspaces };
   }
